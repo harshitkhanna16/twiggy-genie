@@ -3,19 +3,26 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-export function DietIcon({ vegType, size = "sm" }: { vegType: "veg" | "egg" | "nonveg"; size?: "sm" | "md" }) {
+export function DietIcon({
+  vegType,
+  size = "sm",
+}: {
+  vegType: "veg" | "egg" | "nonveg";
+  size?: "sm" | "md";
+}) {
   const box = size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
   const dot = size === "md" ? "h-2 w-2" : "h-1.5 w-1.5";
   const styles =
     vegType === "veg"
-      ? { border: "border-emerald-700", dot: "bg-emerald-700", label: "Vegetarian" }
+      ? { border: "border-emerald-700/85", dot: "bg-emerald-700", label: "Vegetarian" }
       : vegType === "egg"
-        ? { border: "border-amber-600", dot: "bg-amber-600", label: "Contains Egg" }
-        : { border: "border-red-700", dot: "bg-red-700", label: "Non-Vegetarian" };
+        ? { border: "border-amber-600/85", dot: "bg-amber-600", label: "Contains Egg" }
+        : { border: "border-red-600/85", dot: "bg-red-600", label: "Non-Vegetarian" };
 
   return (
     <span
       title={styles.label}
+      aria-label={styles.label}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-[3px] border-[1.5px] bg-white",
         box,
@@ -30,23 +37,27 @@ export function DietIcon({ vegType, size = "sm" }: { vegType: "veg" | "egg" | "n
 export function SpiceMeter({ level }: { level: number }) {
   const clamped = Math.max(0, Math.min(5, level));
   return (
-    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#6F655C]" title={`Spice level ${clamped}/5`}>
+    <span
+      className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#71717A]"
+      title={`Spice level ${clamped}/5`}
+      aria-label={`Spice level ${clamped} out of 5`}
+    >
       {[1, 2, 3, 4, 5].map((i) => (
         <span
           key={i}
           className={cn(
-            "inline-block h-1.5 w-1.5 rounded-full transition-colors",
+            "inline-block h-2.5 w-[3px] rounded-full transition-colors",
             i <= clamped
               ? clamped >= 4
-                ? "bg-red-500"
+                ? "bg-[#DC2626]"
                 : clamped >= 3
-                  ? "bg-orange-500"
-                  : "bg-amber-400"
-              : "bg-[#E8E1D7]"
+                  ? "bg-[#E5481A]"
+                  : "bg-[#F59E0B]"
+              : "bg-[#E4E4E7]"
           )}
         />
       ))}
-      <span className="ml-1 font-mono text-[10px]">{clamped}/5</span>
+      <span className="ml-1 font-mono text-[10px] tabular-nums">{clamped}/5</span>
     </span>
   );
 }
@@ -61,17 +72,17 @@ export function Badge({
   className?: string;
 }) {
   const variants = {
-    neutral: "bg-[#F3EFE9] text-[#5B524A] border-[#E8E1D7]",
-    brand: "bg-[#FFF0EA] text-[#D84315] border-[#FAD2C5]",
-    safe: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    danger: "bg-red-50 text-red-700 border-red-200",
-    warn: "bg-amber-50 text-amber-800 border-amber-200",
-    jain: "bg-teal-50 text-teal-700 border-teal-200",
+    neutral: "bg-[#F4F4F5] text-[#3F3F46] border-[#E4E4E7]",
+    brand: "bg-[#FEF3EF] text-[#CC3C12] border-[#FAD4C7]",
+    safe: "bg-emerald-50/90 text-emerald-700 border-emerald-200/80",
+    danger: "bg-red-50/90 text-red-700 border-red-200/80",
+    warn: "bg-amber-50/90 text-amber-800 border-amber-200/80",
+    jain: "bg-teal-50/90 text-teal-700 border-teal-200/80",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium tracking-[-0.005em] whitespace-nowrap",
         variants[variant],
         className
       )}

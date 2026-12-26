@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2, Menu, ShoppingBag, X, XCircle } from "lucide-react";
 import {
   addToCart,
   cancelOrder,
@@ -398,24 +399,47 @@ export default function HomePage() {
   ).length;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#FAF8F5]">
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed top-4 left-1/2 z-[100] -translate-x-1/2">
-          <div
-            className={
-              toast.kind === "error"
-                ? "rounded-xl border border-red-200 bg-red-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg"
-                : "rounded-xl border border-emerald-200 bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-lg"
-            }
+    <div className="flex h-screen w-screen overflow-hidden bg-[#FAFAFA]">
+      {/* Refined Top-Right Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className="fixed top-4 right-4 z-[100]"
+            role="status"
+            aria-live="polite"
           >
-            {toast.text}
-          </div>
-        </div>
-      )}
+            <div
+              className={
+                toast.kind === "error"
+                  ? "flex items-center gap-2 rounded-xl border border-red-200 bg-[#09090B] px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_12px_30px_-8px_rgba(9,9,11,0.35)]"
+                  : "flex items-center gap-2 rounded-xl border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_12px_30px_-8px_rgba(9,9,11,0.35)]"
+              }
+            >
+              {toast.kind === "error" ? (
+                <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              )}
+              <span>{toast.text}</span>
+              <button
+                type="button"
+                onClick={() => setToast(null)}
+                aria-label="Dismiss"
+                className="ml-1 text-zinc-400 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Desktop Left Sidebar */}
-      <div className="hidden h-full w-[256px] shrink-0 lg:block">
+      <div className="hidden h-full w-[252px] shrink-0 lg:block">
         <Sidebar
           activeView={view}
           onSelectView={(v) => setView(v)}
@@ -455,101 +479,115 @@ export default function HomePage() {
       {/* Center Content */}
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Header */}
-        <header className="flex items-center justify-between border-b border-[#E8E1D7] bg-white px-4 py-3 lg:hidden">
+        <header className="flex h-14 items-center justify-between border-b border-[#E6E6E9] bg-white/90 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="rounded-lg p-1.5 text-[#1B1815] hover:bg-[#F3EFE9]"
+            aria-label="Open menu"
+            className="rounded-lg p-1.5 text-[#09090B] hover:bg-[#F4F4F5]"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-extrabold tracking-tight">
-            Twiggy <span className="text-[#FC5A2B]">Genie</span>
+          <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#09090B]">
+            Twiggy Genie
           </span>
           <button
             type="button"
             onClick={() => setMobileCartOpen(true)}
-            className="relative rounded-lg p-1.5 text-[#1B1815] hover:bg-[#F3EFE9]"
+            aria-label="Open cart"
+            className="relative rounded-lg p-1.5 text-[#09090B] hover:bg-[#F4F4F5]"
           >
             <ShoppingBag className="h-5 w-5" />
             {cart && cart.item_count > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FC5A2B] px-1 font-mono text-[9px] font-bold text-white">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E5481A] px-1 font-mono text-[9px] font-bold text-white tabular-nums">
                 {cart.item_count}
               </span>
             )}
           </button>
         </header>
 
-        <div className="min-h-0 flex-1">
-          {view === "chat" && (
-            <ChatPanel
-              messages={messages}
-              profile={profile}
-              streaming={streaming}
-              addingDishId={addingDishId}
-              onSend={(text) => runChatTurn({ message: text })}
-              onAddDish={handleAddDish}
-              onConfirmOrder={(cid) =>
-                runChatTurn({
-                  message: "Yes, confirm and place the order.",
-                  action: "confirm_order",
-                  confirmation_id: cid,
-                })
-              }
-              onConfirmHighValue={() =>
-                runChatTurn({
-                  message: "Yes, I reconfirm this order above ₹2,000.",
-                  action: "confirm_high_value",
-                })
-              }
-              onCancelPreview={() =>
-                runChatTurn({
-                  message: "Cancel this order preview.",
-                  action: "cancel_preview",
-                })
-              }
-              onOpenOrder={(oid) => {
-                setHighlightOrderId(oid);
-                setView("orders");
-              }}
-            />
-          )}
-          {view === "explore" && (
-            <ExploreView
-              profile={profile}
-              addingDishId={addingDishId}
-              onAddDish={handleAddDish}
-            />
-          )}
-          {view === "orders" && (
-            <OrdersView
-              orders={orders}
-              cancellingId={cancellingId}
-              highlightOrderId={highlightOrderId}
-              onOrderUpdated={(updated) =>
-                setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
-              }
-              onCancelOrder={handleCancelOrder}
-            />
-          )}
-          {view === "profile" && (
-            <ProfileView
-              profile={profile}
-              onProfileChanged={(p) => {
-                setProfile(p);
-                fetchCart().then(setCart);
-              }}
-              onAuthenticated={async (token, p) => {
-                setStoredToken(token);
-                setProfile(p);
-                setPreview(null);
-                setActiveConversationId(null);
-                setMessages([]);
-                await hydrateSession();
-              }}
-              onCreateEvalSession={handleCreateEvalSession}
-            />
-          )}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full"
+            >
+              {view === "chat" && (
+                <ChatPanel
+                  messages={messages}
+                  profile={profile}
+                  streaming={streaming}
+                  addingDishId={addingDishId}
+                  onSend={(text) => runChatTurn({ message: text })}
+                  onAddDish={handleAddDish}
+                  onEditProfile={() => setView("profile")}
+                  onConfirmOrder={(cid) =>
+                    runChatTurn({
+                      message: "Yes, confirm and place the order.",
+                      action: "confirm_order",
+                      confirmation_id: cid,
+                    })
+                  }
+                  onConfirmHighValue={() =>
+                    runChatTurn({
+                      message: "Yes, I reconfirm this order above ₹2,000.",
+                      action: "confirm_high_value",
+                    })
+                  }
+                  onCancelPreview={() =>
+                    runChatTurn({
+                      message: "Cancel this order preview.",
+                      action: "cancel_preview",
+                    })
+                  }
+                  onOpenOrder={(oid) => {
+                    setHighlightOrderId(oid);
+                    setView("orders");
+                  }}
+                />
+              )}
+              {view === "explore" && (
+                <ExploreView
+                  profile={profile}
+                  addingDishId={addingDishId}
+                  onAddDish={handleAddDish}
+                />
+              )}
+              {view === "orders" && (
+                <OrdersView
+                  orders={orders}
+                  cancellingId={cancellingId}
+                  highlightOrderId={highlightOrderId}
+                  onOrderUpdated={(updated) =>
+                    setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+                  }
+                  onCancelOrder={handleCancelOrder}
+                />
+              )}
+              {view === "profile" && (
+                <ProfileView
+                  profile={profile}
+                  onProfileChanged={(p) => {
+                    setProfile(p);
+                    fetchCart().then(setCart);
+                  }}
+                  onAuthenticated={async (token, p) => {
+                    setStoredToken(token);
+                    setProfile(p);
+                    setPreview(null);
+                    setActiveConversationId(null);
+                    setMessages([]);
+                    await hydrateSession();
+                  }}
+                  onCreateEvalSession={handleCreateEvalSession}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </main>
 
@@ -569,7 +607,25 @@ export default function HomePage() {
         />
       </div>
 
-      {/* Tablet / Mobile Cart Drawer */}
+      {/* Floating Cart toggle for laptop viewports (1024px–1279px) */}
+      {!mobileCartOpen && (
+        <button
+          type="button"
+          onClick={() => setMobileCartOpen(true)}
+          aria-label="Open cart drawer"
+          className="fixed right-5 bottom-20 z-40 hidden items-center gap-2 rounded-full border border-[#27272A] bg-[#09090B] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_-8px_rgba(9,9,11,0.45)] transition hover:bg-[#E5481A] lg:inline-flex xl:hidden"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          <span>Cart</span>
+          {cart && cart.item_count > 0 && (
+            <span className="rounded-full bg-[#E5481A] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+              {cart.item_count}
+            </span>
+          )}
+        </button>
+      )}
+
+      {/* Tablet / Laptop / Mobile Cart Drawer */}
       {mobileCartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end xl:hidden">
           <div className="flex-1 bg-black/30" onClick={() => setMobileCartOpen(false)} />
@@ -577,7 +633,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setMobileCartOpen(false)}
-              className="absolute top-3 right-3 z-10 rounded-lg p-1 text-[#6F655C] hover:bg-[#F3EFE9]"
+              aria-label="Close cart"
+              className="absolute top-3.5 right-3.5 z-10 rounded-lg p-1.5 text-[#71717A] hover:bg-[#F4F4F5] hover:text-[#09090B]"
             >
               <X className="h-4 w-4" />
             </button>

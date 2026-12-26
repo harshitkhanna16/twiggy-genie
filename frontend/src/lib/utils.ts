@@ -47,15 +47,15 @@ export const ORDER_STEPS = [
 export function getStatusColor(status: string): string {
   switch (status) {
     case "DELIVERED":
-      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      return "bg-emerald-50 text-emerald-700 border-emerald-200/80";
     case "CANCELLED":
-      return "bg-red-50 text-red-700 border-red-200";
+      return "bg-red-50 text-red-700 border-red-200/80";
     case "OUT_FOR_DELIVERY":
-      return "bg-orange-50 text-orange-700 border-orange-200";
+      return "bg-[#FEF3EF] text-[#CC3C12] border-[#FAD4C7]";
     case "PREPARING":
     case "ACCEPTED":
-      return "bg-amber-50 text-amber-700 border-amber-200";
+      return "bg-amber-50 text-amber-800 border-amber-200/80";
     default:
-      return "bg-sky-50 text-sky-700 border-sky-200";
+      return "bg-[#F4F4F5] text-[#3F3F46] border-[#E4E4E7]";
   }
 }

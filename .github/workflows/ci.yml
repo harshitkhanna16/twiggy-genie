@@ -20,7 +20,7 @@ jobs:
         run: pip install -r backend/requirements-dev.txt
 
       - name: Lint backend (ruff)
-        run: ruff check backend scripts
+        run: ruff check --config backend/pyproject.toml backend scripts
 
       - name: Run pytest suite
         working-directory: backend

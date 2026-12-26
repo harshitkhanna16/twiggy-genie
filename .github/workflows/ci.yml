@@ -1,0 +1,66 @@
+name: Twiggy Genie CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests-and-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Lint backend (ruff)
+        run: ruff check backend scripts
+
+      - name: Run pytest suite
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          LLM_PROVIDER: mock
+          ENABLE_LIFECYCLE_WORKER: "false"
+        run: pytest -v
+
+      - name: Run M6 40-intent evaluation harness
+        env:
+          ENVIRONMENT: test
+          LLM_PROVIDER: mock
+        run: python scripts/run_evals.py 40
+
+      - name: Upload evaluation report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: twiggy-genie-eval-report
+          path: reports/
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+        run: npm run build

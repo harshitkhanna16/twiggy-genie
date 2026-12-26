@@ -493,6 +493,7 @@ def place_order(db: Session, user_id: str, *, confirmation_id: str) -> OrderOut:
 
 
 def list_orders(db: Session, user_id: str) -> list[OrderOut]:
+    advance_due_orders(db, user_id=user_id)
     orders = list(
         db.execute(
             select(Order).where(Order.user_id == user_id).order_by(Order.created_at.desc())
@@ -502,6 +503,8 @@ def list_orders(db: Session, user_id: str) -> list[OrderOut]:
 
 
 def get_order(db: Session, user_id: str, order_id: str) -> OrderOut:
+    # Advance lazily on read so serverless deployments (e.g., Vercel) progress deterministically.
+    advance_due_orders(db, user_id=user_id, order_id=order_id.strip())
     # Strict user isolation: returns 404 even if order belongs to another user.
     order = db.execute(
         select(Order).where(Order.id == order_id.strip(), Order.user_id == user_id)
@@ -558,50 +561,69 @@ def cancel_order(
     return _to_order_out(order)
 
 
-def advance_due_orders(db: Session, *, now: datetime | None = None) -> int:
-    """Advance eligible orders along the strict state machine: PLACED→ACCEPTED→PREPARING→OUT_FOR_DELIVERY→DELIVERED."""
-    ts = now or _utcnow()
+def advance_due_orders(
+    db: Session,
+    *,
+    now: datetime | None = None,
+    user_id: str | None = None,
+    order_id: str | None = None,
+) -> int:
+    """Advance eligible orders sequentially along PLACED→ACCEPTED→PREPARING→OUT_FOR_DELIVERY→DELIVERED.
+
+    Loops per order so even if multiple steps elapsed between serverless requests, every
+    intermediate status transition is recorded accurately in order_status_history.
+    """
+    ts = _as_utc(now) if now else _utcnow()
     settings = get_settings()
-    due_orders = list(
-        db.execute(
-            select(Order).where(
-                Order.status.in_(list(NEXT_STATUS_MAP.keys())),
-                Order.next_transition_at.is_not(None),
-                Order.next_transition_at <= ts,
-            )
-        ).scalars()
+    stmt = select(Order).where(
+        Order.status.in_(list(NEXT_STATUS_MAP.keys())),
+        Order.next_transition_at.is_not(None),
+        Order.next_transition_at <= ts,
     )
+    if user_id:
+        stmt = stmt.where(Order.user_id == user_id)
+    if order_id:
+        stmt = stmt.where(Order.id == order_id)
+
+    due_orders = list(db.execute(stmt).scalars())
+    reason_map = {
+        "ACCEPTED": "Restaurant accepted your order.",
+        "PREPARING": "Kitchen started preparing your food.",
+        "OUT_FOR_DELIVERY": "Delivery partner picked up your order.",
+        "DELIVERED": "Order delivered. Enjoy your meal!",
+    }
     transitioned = 0
     for order in due_orders:
-        next_status = NEXT_STATUS_MAP.get(order.status)
-        if not next_status:
-            order.next_transition_at = None
-            continue
-        prev = order.status
-        order.status = next_status
-        order.updated_at = ts
-        order.next_transition_at = (
-            ts + timedelta(seconds=settings.lifecycle_step_seconds)
-            if next_status in NEXT_STATUS_MAP
-            else None
-        )
-        reason_map = {
-            "ACCEPTED": "Restaurant accepted your order.",
-            "PREPARING": "Kitchen started preparing your food.",
-            "OUT_FOR_DELIVERY": "Delivery partner picked up your order.",
-            "DELIVERED": "Order delivered. Enjoy your meal!",
-        }
-        db.add(
-            OrderStatusHistory(
-                order_id=order.id,
-                from_status=prev,
-                to_status=next_status,
-                reason=reason_map.get(next_status, f"Transitioned to {next_status}"),
-                actor="system",
-                created_at=ts,
+        steps = 0
+        while (
+            order.status in NEXT_STATUS_MAP
+            and order.next_transition_at is not None
+            and _as_utc(order.next_transition_at) <= ts
+            and steps < len(ORDER_LIFECYCLE)
+        ):
+            due_ts = _as_utc(order.next_transition_at)
+            step_ts = max(due_ts, _as_utc(order.updated_at))
+            next_status = NEXT_STATUS_MAP[order.status]
+            prev = order.status
+            order.status = next_status
+            order.updated_at = step_ts
+            order.next_transition_at = (
+                due_ts + timedelta(seconds=settings.lifecycle_step_seconds)
+                if next_status in NEXT_STATUS_MAP
+                else None
             )
-        )
-        transitioned += 1
+            db.add(
+                OrderStatusHistory(
+                    order_id=order.id,
+                    from_status=prev,
+                    to_status=next_status,
+                    reason=reason_map.get(next_status, f"Transitioned to {next_status}"),
+                    actor="system",
+                    created_at=step_ts,
+                )
+            )
+            transitioned += 1
+            steps += 1
 
     if transitioned:
         db.commit()

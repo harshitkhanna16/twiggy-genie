@@ -167,6 +167,19 @@ Open `http://localhost:3000`. The app auto-provisions an isolated session via `P
 docker compose up --build
 ```
 
+### All-in-One-Go Deployment on Vercel (Vercel Services Beta + Neon Postgres)
+This repository includes a root [`vercel.json`](vercel.json) configured with **Vercel Services** (currently in Beta on all plans) so **both** the Next.js frontend and the FastAPI + `/mcp` backend deploy together in **one single Vercel project**:
+- `/` → `frontend/` (Next.js 15, calls same-origin `/api/*` automatically)
+- `/api/*`, `/mcp`, `/health`, `/docs`, `/openapi.json` → `backend/` (FastAPI + Streamable HTTP MCP)
+
+Steps:
+1. Import `harshitkhanna16/twiggy-genie` at [vercel.com/new](https://vercel.com/new) (leave **Root Directory** as repo root `.`).
+2. Add a Postgres integration from the **Storage** tab (e.g., **Neon** — injects `DATABASE_URL` / `POSTGRES_URL` automatically).
+3. Add environment variable `JWT_SECRET_KEY` (random 32+ chars; generate with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`). Optional: add `GEMINI_API_KEY` or `OPENAI_API_KEY`.
+4. Click **Deploy** — the backend auto-creates tables, auto-seeds all **120 restaurants & 3,000 dishes** from the bundled `backend/data/raw/` on cold start, and advances order statuses lazily on `GET /api/orders/{id}` and MCP `track_order` so serverless execution requires zero always-on worker!
+
+*(Alternative: deploy `backend/` + Postgres via [`render.yaml`](render.yaml) and `frontend/` on Vercel with `NEXT_PUBLIC_API_URL`.)*
+
 ---
 
 ## 8. Obtaining an Evaluation Token (`POST /api/eval/token`)

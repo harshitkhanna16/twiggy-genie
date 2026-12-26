@@ -12,14 +12,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.db import init_db
+from app.db import SessionLocal, init_db
 from app.mcp_server import create_mcp_http_app, mcp
 from app.routes import auth, cart, catalog, chat, health, orders, profile
 from app.services.guardrails import GuardrailViolationError
 from app.services.lifecycle_worker import run_lifecycle_worker
+from app.services.seeder import seed_catalog
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
+
 
 def create_app() -> FastAPI:
     settings = get_settings()
@@ -27,10 +29,20 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        init_db()
+        try:
+            init_db()
+            with SessionLocal() as db:
+                try:
+                    seed_catalog(db, only_if_empty=True)
+                except Exception:
+                    db.rollback()
+                    logger.exception("Auto-seed skipped or contended during startup.")
+        except Exception:
+            logger.exception("Database init failed during startup; check DATABASE_URL.")
+
         stop_event = asyncio.Event()
         worker_task: asyncio.Task | None = None
-        if settings.enable_lifecycle_worker:
+        if settings.should_run_lifecycle_worker:
             worker_task = asyncio.create_task(run_lifecycle_worker(stop_event))
 
         async with mcp.session_manager.run():

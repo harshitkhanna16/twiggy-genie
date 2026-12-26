@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import get_settings
 
@@ -17,7 +18,8 @@ class Base(DeclarativeBase):
 
 
 def _build_engine(database_url: str | None = None):
-    url = database_url or get_settings().database_url
+    settings = get_settings()
+    url = database_url or settings.database_url
     is_sqlite = url.startswith("sqlite")
     connect_args: dict[str, Any] = {}
     engine_kwargs: dict[str, Any] = {"pool_pre_ping": True, "future": True}
@@ -28,6 +30,9 @@ def _build_engine(database_url: str | None = None):
             db_file.parent.mkdir(parents=True, exist_ok=True)
         connect_args["check_same_thread"] = False
         connect_args["timeout"] = 30
+    elif settings.is_vercel:
+        # Use NullPool on serverless Functions to avoid exhausting Postgres connection limits.
+        engine_kwargs["poolclass"] = NullPool
     else:
         engine_kwargs["pool_size"] = 10
         engine_kwargs["max_overflow"] = 20

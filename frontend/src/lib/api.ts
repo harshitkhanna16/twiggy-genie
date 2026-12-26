@@ -12,7 +12,11 @@ import type {
 } from "./types";
 
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL !== undefined
+    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
+    : process.env.NODE_ENV === "production"
+      ? ""
+      : "http://127.0.0.1:8000";
 
 const TOKEN_STORAGE_KEY = "twiggy_genie_token";
 

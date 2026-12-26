@@ -175,3 +175,29 @@ def test_order_lifecycle_progression_and_cancel_rules(client: TestClient) -> Non
             assert client.post(f"/api/orders/{oid}/cancel", headers=hdrs).status_code == 409
 
     assert seen == expected_seq
+
+
+def test_lazy_multi_step_lifecycle_progression_for_serverless(client: TestClient) -> None:
+    """When multiple step intervals elapse between reads (e.g., Vercel serverless),
+    get_order records every intermediate status transition sequentially."""
+    tok, _ = mint_eval_token(client, diet="veg", allergens=[], city="Bengaluru")
+    hdrs = auth_headers(tok)
+    client.post("/api/cart/items", json={"dish_id": "D0001", "quantity": 1}, headers=hdrs)
+    cid = client.post("/api/orders/preview", json={}, headers=hdrs).json()["confirmation_id"]
+    oid = client.post("/api/orders", json={"confirmation_id": cid}, headers=hdrs).json()["id"]
+
+    # Jump next_transition_at 65s into the past (default step = 20s -> PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED)
+    with SessionLocal() as db:
+        ord_row = db.get(Order, oid)
+        ord_row.next_transition_at = datetime.now(UTC) - timedelta(seconds=65)
+        db.commit()
+
+    cur = client.get(f"/api/orders/{oid}", headers=hdrs).json()
+    assert cur["status"] == "DELIVERED"
+    assert [h["to_status"] for h in cur["history"]] == [
+        "PLACED",
+        "ACCEPTED",
+        "PREPARING",
+        "OUT_FOR_DELIVERY",
+        "DELIVERED",
+    ]

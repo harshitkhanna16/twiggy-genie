@@ -311,7 +311,48 @@ See [`SECURITY.md`](SECURITY.md) for the complete threat model and guardrail spe
 
 ---
 
-## 13. Known Limitations
+## 13. Test Logins & Quick Evaluation Sessions
+
+Twiggy Genie does **not** ship a hardcoded admin/production password. Instead, reviewers can test immediately in three ways:
+
+1. **Zero-click Web App:** Open the live app — it automatically provisions a fresh isolated user session (`veg`, `no peanut`, `Bengaluru`) via `POST /api/eval/token`.
+2. **Switch Diet / Allergens / City / Budget in UI:** Open **Profile & Rules** → pick any diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, city, and budget → click **Mint Fresh Eval Token** (or switch to **Sign Up** / **Login** to create a persistent email+password account).
+3. **API / MCP Token for Automated Evaluators:**
+   ```bash
+   curl -s -X POST https://twiggy-genie-eta-five.vercel.app/api/eval/token \
+     -H "Content-Type: application/json" \
+     -d '{"diet":"veg","allergens":["peanuts"],"city":"Bangalore","budget":500}'
+   ```
+
+---
+
+## 14. Feature Status (Honest Matrix)
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| M1 — Dataset import (120 restaurants, 3,000 dishes) | Complete | Exact IDs `R001`–`R120` and `D0001`–`D3000` preserved; auto-seeds on cold start |
+| M2 — Auth, profiles & `POST /api/eval/token` | Complete | Fresh isolated user per request; PBKDF2 passwords + signed JWTs |
+| M3 — Remote Streamable HTTP MCP (`/mcp`) | Complete | Official MCP Python SDK v2.4+, Bearer auth, exact 8 tools, zero `user_id` args |
+| M4 — Backend guardrails & confirmation flow | Complete | CSPRNG single-use expiring `confirmation_id`, cart fingerprint, allergen/diet/budget/₹2k, prompt-injection defense |
+| M5 — Genie AI agent & Next.js UI | Complete | Multi-turn memory, SSE tool trace, live cart, Explore 120, Orders SSE tracker, Profile |
+| M6 — Automated evaluation harness (≥25 intents) | Complete | 40/40 intents run (`100.0%` success, `0` critical violations, `4/4` security checks) in deterministic MCP mock mode |
+| Live LLM provider mode (Gemini / OpenAI) | Ready (Optional) | Supported automatically via `GEMINI_API_KEY` or `OPENAI_API_KEY`; falls back to deterministic MCP mock when unset |
+| Order lifecycle progression | Complete | Background asyncio worker locally/Docker; lazy sequential wall-clock progression on Vercel serverless |
+| Automated CI (GitHub Actions) | Complete | `ruff` lint, `pytest` (18 tests), 40-intent evals, Next.js typecheck & build |
+
+---
+
+## 15. AI Usage Log
+
+This project was built for the Twiggy Genie hackathon/evaluation using AI-assisted engineering:
+
+- **Development Assistant:** Antigravity (Google DeepMind) used to scaffold boilerplate, inspect the dataset, draft FastAPI/MCP/Next.js modules, generate test cases, debug MCP SDK v2.4 signatures & CI lint rules, and configure `vercel.json` Services deployment. All generated code, tests, safety guardrails, and evaluation metrics were verified by running actual commands (`pytest`, `ruff`, `run_evals.py`, `verify_mcp_client.py`, `next build`, and live Vercel logs).
+- **Runtime AI Agent:** Supports Gemini (`google-genai`), OpenAI-compatible function calling, and a deterministic MCP-backed fallback agent (`LLM_PROVIDER=auto`). No fabricated LLM metrics or hardcoded mock responses are used — the commerce API, database, guardrails, and MCP tools execute identically in all modes.
+- **Safety Boundary:** The LLM is never trusted for authorization, dietary/allergen filtering, pricing, budget limits, or order confirmation; every invariant is enforced deterministically in backend Python and database transactions.
+
+---
+
+## 16. Known Limitations
 
 - Local development runs SQLite WAL because PostgreSQL/Docker binaries were not pre-installed on the dev machine; PostgreSQL 16 (`psycopg`) and Alembic migrations are fully wired in `docker-compose.yml` and `render.yaml`.
 - Evaluation metrics above reflect deterministic MCP mock mode because no `GEMINI_API_KEY` or `OPENAI_API_KEY` was configured in this environment. Set a key and re-run `scripts/run_evals.py` to benchmark live LLM latency/cost.

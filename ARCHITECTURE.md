@@ -71,4 +71,35 @@ Built with the official **MCP Python SDK (v2.4+)** `MCPServer` using stateless *
 ### 4. Database Schema (15 Tables)
 `users`, `user_profiles`, `user_preferences`, `addresses`, `restaurants`, `dishes`, `dish_allergens`, `carts`, `cart_items`, `order_confirmations`, `orders`, `order_items`, `order_status_history`, `conversations`, `conversation_messages`.
 
-Managed via **Alembic** (`backend/alembic/versions/0001_initial_schema.py`). Compatible with PostgreSQL 16 (Docker/Render/Neon/Supabase) and SQLite WAL (zero-setup local development & CI tests).
+Managed via **Alembic** (`backend/alembic/versions/0001_initial_schema.py`). Compatible with PostgreSQL 16 (Vercel/Neon/Docker/Render) and SQLite WAL (zero-setup local development & CI tests).
+
+```mermaid
+erDiagram
+  users ||--|| user_profiles : has
+  users ||--|| user_preferences : has
+  users ||--o{ addresses : owns
+  users ||--|| carts : owns
+  users ||--o{ orders : places
+  users ||--o{ order_confirmations : receives
+  users ||--o{ conversations : owns
+  restaurants ||--o{ dishes : serves
+  dishes ||--o{ dish_allergens : tagged_with
+  carts ||--o{ cart_items : contains
+  dishes ||--o{ cart_items : references
+  orders ||--o{ order_items : snapshots
+  orders ||--o{ order_status_history : logs
+  conversations ||--o{ conversation_messages : contains
+```
+
+## Architectural Trade-Offs
+
+| Decision | Chosen Approach | Trade-Off & Rationale |
+| --- | --- | --- |
+| **Single-domain deployment** | **Vercel Services** (Next.js + FastAPI in one project) + Neon Postgres | Zero CORS friction, one URL for web app + `/api/*` + `/mcp`, and Neon free tier does not expire after 30 days. Trade-off: Vercel Services is in Beta and serverless functions are stateless. |
+| **Order lifecycle on serverless** | Background `asyncio` loop locally/Docker **+** lazy sequential catch-up in `get_order` / `list_orders` / `track_order` | Guarantees deterministic `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` history even across serverless idle gaps with zero extra cron/worker cost. Trade-off: status advances on read/stream when running serverless rather than pushing proactively while idle. |
+| **MCP transport** | Official MCP Python SDK v2.4+ **stateless Streamable HTTP** (`json_response=True`) | Scales horizontally on serverless and works cleanly with Claude Desktop, Cursor, and MCP Inspector without sticky session memory. Trade-off: no server-initiated push notifications over MCP. |
+| **Cart restaurant policy** | Single-restaurant cart (`replace_cart=true` to switch) | Matches real food-delivery UX (Swiggy/Zomato) and keeps ETA/distance computation unambiguous. Trade-off: callers mixing restaurants must explicitly clear or pass `replace_cart=true`. |
+| **Confirmation integrity** | CSPRNG `confirmation_id` stored as SHA-256 hash + canonical `cart_fingerprint` | Eliminates prompt-injection auto-ordering, replay attacks, cross-user hijacking, and TOCTOU price/status drift. Trade-off: adds one extra `preview_order` round trip before `place_order`. |
+| **Agent reliability without API keys** | Deterministic MCP-backed fallback agent alongside Gemini & OpenAI tool-calling | Keeps all 8 MCP tools, safety rules, and M6 evaluations reproducible at `$0` cost when no LLM key is set. Trade-off: handles structured/semi-structured phrasing reliably via rules rather than open-ended creative prose. |
+| **Database portability** | SQLAlchemy 2.x standard types + `dish_allergens` join table + `NullPool` on Vercel | Runs identically on SQLite WAL locally/CI and PostgreSQL in production without exhausting serverless connection limits. Trade-off: avoids Postgres-only extensions like `GIN` array indexes in favor of a portable relational join table. |
+| **Availability flag** | Authoritative `is_open` boolean (`open_hours` stored and shown) | Ensures automated evaluations behave deterministically at any hour of day/night. Trade-off: does not dynamically close restaurants based on local wall-clock time vs `open_hours`. |

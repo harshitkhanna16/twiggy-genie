@@ -73,7 +73,7 @@ export function ProfileView({
         clear_budget: !budget,
       });
       onProfileChanged(updated);
-      setSavedMsg("Safety profile updated across chat, cart, and MCP.");
+      setSavedMsg("Safety guardrails synced across chat, bag, and /mcp.");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to save profile.");
     } finally {
@@ -155,42 +155,42 @@ export function ProfileView({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#FAFAFA]">
-      <div className="shrink-0 border-b border-[#E6E6E9] bg-white/85 px-6 py-4 backdrop-blur-md">
-        <h2 className="text-[18px] font-semibold tracking-[-0.025em] text-[#09090B]">
-          Safety &amp; Profile
+    <div className="flex h-full flex-col">
+      <div className="shrink-0 border-b border-white/[0.08] bg-[#0D0B12]/70 px-6 py-4 backdrop-blur-xl">
+        <h2 className="font-display text-[22px] font-bold tracking-[-0.025em] text-white">
+          Safety &amp; <span className="text-ember-animated">Rules</span>
         </h2>
-        <p className="text-[12px] text-[#71717A]">
-          Server-enforced restrictions applied identically to Genie Chat and remote MCP clients
+        <p className="text-[12px] text-[#9E9690]">
+          Backend-enforced guardrails shared by Genie Studio and external MCP clients
         </p>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6">
         <div className="mx-auto max-w-3xl space-y-5">
           {savedMsg && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-medium text-emerald-800">
-              <Check className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-[12.5px] font-medium text-emerald-200">
+              <Check className="h-4 w-4 shrink-0 text-emerald-400" />
               {savedMsg}
             </div>
           )}
           {errorMsg && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[12.5px] font-medium text-red-700">
+            <div className="rounded-xl border border-rose-400/35 bg-rose-500/15 px-4 py-2.5 text-[12.5px] font-medium text-rose-200">
               {errorMsg}
             </div>
           )}
 
-          {/* Dietary & Allergen Rules */}
-          <form onSubmit={handleSaveProfile} className="card-elevated rounded-2xl p-5">
+          {/* Guardrails Form */}
+          <form onSubmit={handleSaveProfile} className="glass-panel rounded-2xl p-5">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#E5481A]" />
-              <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#09090B]">
-                Dietary &amp; Allergen Guardrails
+              <ShieldCheck className="h-4 w-4 text-[#FF8243]" />
+              <h3 className="font-display text-[15px] font-bold text-white">
+                Dietary &amp; Allergen Armor
               </h3>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[11.5px] font-medium text-[#52525B]">
+                <label className="mb-1.5 block text-[11.5px] font-medium text-[#A69E96]">
                   Diet classification
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -200,10 +200,10 @@ export function ProfileView({
                       type="button"
                       onClick={() => setDiet(d)}
                       className={cn(
-                        "rounded-lg border px-3 py-2 text-[12px] font-medium transition",
+                        "rounded-xl border px-3 py-2 text-[12px] font-semibold transition",
                         diet === d
-                          ? "border-[#09090B] bg-[#09090B] text-white"
-                          : "border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#A1A1AA]"
+                          ? "border-[#FF642E]/60 bg-[#FF642E]/20 text-white shadow-[0_0_16px_-6px_rgba(255,100,46,0.65)]"
+                          : "border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.07]"
                       )}
                     >
                       {formatDiet(d)}
@@ -216,7 +216,7 @@ export function ProfileView({
                 <div>
                   <label
                     htmlFor="profile-city"
-                    className="mb-1 block text-[11.5px] font-medium text-[#52525B]"
+                    className="mb-1 block text-[11.5px] font-medium text-[#A69E96]"
                   >
                     City
                   </label>
@@ -224,7 +224,7 @@ export function ProfileView({
                     id="profile-city"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] font-medium text-[#09090B] outline-none focus:border-[#09090B]"
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#15131C] px-3 py-2 text-[12.5px] font-medium text-white outline-none focus:border-[#FF642E]/60"
                   >
                     {SUPPORTED_CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -236,7 +236,7 @@ export function ProfileView({
                 <div>
                   <label
                     htmlFor="profile-budget"
-                    className="mb-1 block text-[11.5px] font-medium text-[#52525B]"
+                    className="mb-1 block text-[11.5px] font-medium text-[#A69E96]"
                   >
                     Default budget cap (₹, optional)
                   </label>
@@ -248,15 +248,15 @@ export function ProfileView({
                     value={budget}
                     onChange={(e) => setBudget(e.target.value)}
                     placeholder="e.g. 500 (blank = no cap)"
-                    className="w-full rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] text-[#09090B] placeholder:text-[#A1A1AA] outline-none focus:border-[#09090B] tabular-nums"
+                    className="w-full rounded-xl border border-white/[0.1] bg-black/40 px-3 py-2 text-[12.5px] text-white placeholder:text-zinc-600 outline-none focus:border-[#FF642E]/60 tabular-nums"
                   />
                 </div>
               </div>
             </div>
 
             <div className="mt-4">
-              <label className="mb-2 block text-[11.5px] font-medium text-[#52525B]">
-                Blocked allergens (enforced on search, cart, preview &amp; checkout)
+              <label className="mb-2 block text-[11.5px] font-medium text-[#A69E96]">
+                Blocked allergens (enforced server-side on every query &amp; checkout)
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {SUPPORTED_ALLERGENS.map((alg) => {
@@ -269,8 +269,8 @@ export function ProfileView({
                       className={cn(
                         "rounded-full border px-3 py-1 text-[11.5px] font-medium transition",
                         selected
-                          ? "border-red-300 bg-red-50 text-red-700"
-                          : "border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#A1A1AA]"
+                          ? "border-rose-400/50 bg-rose-500/20 text-rose-200 shadow-[0_0_14px_-4px_rgba(251,113,133,0.6)]"
+                          : "border-white/[0.09] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]"
                       )}
                     >
                       {selected ? "✕ " : "+ "}
@@ -281,42 +281,40 @@ export function ProfileView({
               </div>
             </div>
 
-            <div className="mt-5 flex justify-end border-t border-[#F1F1F3] pt-4">
+            <div className="mt-5 flex justify-end border-t border-white/[0.07] pt-4">
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-lg bg-[#E5481A] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#CC3C12] disabled:opacity-50"
+                className="btn-ember rounded-xl px-5 py-2 text-[12.5px] font-bold disabled:opacity-50"
               >
                 {saving ? "Saving…" : "Save guardrails"}
               </button>
             </div>
           </form>
 
-          {/* Bento row: Addresses + MCP endpoint */}
+          {/* Bento row: Addresses + MCP Connect */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-            <div className="card-elevated rounded-2xl p-5 lg:col-span-3">
+            <div className="glass-panel rounded-2xl p-5 lg:col-span-3">
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#E5481A]" />
-                <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#09090B]">
-                  Delivery addresses
-                </h3>
+                <MapPin className="h-4 w-4 text-[#FF8243]" />
+                <h3 className="font-display text-[15px] font-bold text-white">Delivery addresses</h3>
               </div>
               <div className="mt-3 space-y-2">
                 {(profile?.addresses || []).map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between rounded-xl border border-[#E6E6E9] bg-[#FAFAFA] px-3.5 py-2.5 text-[12px]"
+                    className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-black/30 px-3.5 py-2.5 text-[12px]"
                   >
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#09090B]">
+                      <p className="font-semibold text-white">
                         {a.label} · {a.city}{" "}
                         {a.is_default && (
-                          <span className="ml-1 rounded bg-emerald-100 px-1.5 py-[1px] text-[9.5px] font-semibold text-emerald-800">
+                          <span className="ml-1 rounded bg-emerald-500/20 px-1.5 py-[1px] text-[9.5px] font-semibold text-emerald-300">
                             Default
                           </span>
                         )}
                       </p>
-                      <p className="truncate text-[11px] text-[#71717A]">
+                      <p className="truncate text-[11px] text-[#9E9690]">
                         {a.line1}, {a.pincode}
                       </p>
                     </div>
@@ -325,7 +323,7 @@ export function ProfileView({
                         type="button"
                         onClick={() => handleDeleteAddr(a.id)}
                         aria-label="Delete address"
-                        className="rounded-lg p-1.5 text-[#A1A1AA] hover:bg-red-50 hover:text-red-600"
+                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-rose-500/15 hover:text-rose-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -339,46 +337,44 @@ export function ProfileView({
                   value={addrLine}
                   onChange={(e) => setAddrLine(e.target.value)}
                   placeholder="Street, flat, landmark"
-                  className="min-w-0 flex-1 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12px] outline-none focus:border-[#09090B]"
+                  className="min-w-0 flex-1 rounded-xl border border-white/[0.1] bg-black/40 px-3 py-2 text-[12px] text-white placeholder:text-zinc-600 outline-none focus:border-[#FF642E]/60"
                 />
                 <input
                   type="text"
                   value={addrPin}
                   onChange={(e) => setAddrPin(e.target.value)}
                   placeholder="PIN"
-                  className="w-20 rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-2 text-[12px] outline-none focus:border-[#09090B] tabular-nums"
+                  className="w-20 rounded-xl border border-white/[0.1] bg-black/40 px-2.5 py-2 text-[12px] text-white outline-none focus:border-[#FF642E]/60 tabular-nums"
                 />
                 <button
                   type="submit"
                   aria-label="Add address"
-                  className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#09090B] px-3 text-white transition hover:bg-[#E5481A]"
+                  className="btn-ember inline-flex shrink-0 items-center justify-center rounded-xl px-3"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 stroke-[2.5]" />
                 </button>
               </form>
             </div>
 
-            <div className="card-elevated flex flex-col justify-between rounded-2xl p-5 lg:col-span-2">
+            <div className="glass-panel flex flex-col justify-between rounded-2xl border-violet-400/20 bg-gradient-to-br from-violet-950/35 via-[#121017]/80 to-[#121017]/80 p-5 lg:col-span-2">
               <div>
-                <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#09090B]">
-                  Connect MCP Client
-                </h3>
-                <p className="mt-1 text-[12px] leading-relaxed text-[#71717A]">
-                  Use this Streamable HTTP endpoint in Claude Desktop, Cursor, or MCP Inspector with a
-                  Bearer token from <code className="font-mono text-[#09090B]">/api/eval/token</code>.
+                <h3 className="font-display text-[15px] font-bold text-white">Connect MCP</h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-[#A69E96]">
+                  Drop into Claude Desktop, Cursor, or MCP Inspector with a Bearer token from{" "}
+                  <code className="font-mono text-[#FFB088]">/api/eval/token</code>.
                 </p>
-                <div className="mt-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 font-mono text-[11px] break-all text-[#09090B]">
+                <div className="mt-3 rounded-xl border border-white/12 bg-black/50 px-3 py-2.5 font-mono text-[11px] break-all text-emerald-300">
                   {typeof window !== "undefined" ? `${window.location.origin}/mcp` : "/mcp"}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={copyMcpUrl}
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12px] font-medium text-[#09090B] transition hover:bg-[#F4F4F5]"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-[12px] font-semibold text-white transition hover:bg-white/[0.12]"
               >
                 {copiedMcp ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
                     Copied endpoint
                   </>
                 ) : (
@@ -391,25 +387,25 @@ export function ProfileView({
             </div>
           </div>
 
-          {/* Account & Eval Token Switcher */}
-          <form onSubmit={handleAuthSubmit} className="card-elevated rounded-2xl p-5">
+          {/* Auth & Eval Token */}
+          <form onSubmit={handleAuthSubmit} className="glass-panel rounded-2xl p-5">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-[#E5481A]" />
-              <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[#09090B]">
+              <KeyRound className="h-4 w-4 text-[#FF8243]" />
+              <h3 className="font-display text-[15px] font-bold text-white">
                 Session &amp; Authentication
               </h3>
             </div>
-            <div className="mt-3 inline-flex rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-0.5">
+            <div className="mt-3 inline-flex rounded-xl border border-white/[0.08] bg-black/40 p-1">
               {(["eval", "login", "signup"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setAuthTab(t)}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-[12px] font-medium transition",
+                    "rounded-lg px-3 py-1.5 text-[12px] font-medium transition",
                     authTab === t
-                      ? "bg-white text-[#09090B] shadow-[0_1px_2px_rgba(9,9,11,0.06)]"
-                      : "text-[#52525B] hover:text-[#09090B]"
+                      ? "bg-[#FF642E] font-semibold text-[#0B0706]"
+                      : "text-zinc-400 hover:text-white"
                   )}
                 >
                   {t === "eval" ? "Fresh eval session" : t === "login" ? "Log in" : "Sign up"}
@@ -418,12 +414,12 @@ export function ProfileView({
             </div>
 
             {authTab === "eval" ? (
-              <p className="mt-3 text-[12px] leading-relaxed text-[#71717A]">
-                Provisions an isolated user via{" "}
-                <code className="rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-[1px] font-mono text-[11px] text-[#09090B]">
+              <p className="mt-3 text-[12px] leading-relaxed text-[#A69E96]">
+                Creates a brand-new isolated user via{" "}
+                <code className="rounded border border-white/10 bg-white/[0.06] px-1.5 py-[1px] font-mono text-[11px] text-[#FFB088]">
                   POST /api/eval/token
                 </code>{" "}
-                using the diet, allergens, city, and budget selected above.
+                with the diet, allergens, city, and budget configured above.
               </p>
             ) : (
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -433,7 +429,7 @@ export function ProfileView({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Full name"
-                    className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#09090B] sm:col-span-2"
+                    className="rounded-xl border border-white/[0.1] bg-black/40 px-3 py-2 text-[12.5px] text-white placeholder:text-zinc-600 outline-none focus:border-[#FF642E]/60 sm:col-span-2"
                   />
                 )}
                 <input
@@ -442,7 +438,7 @@ export function ProfileView({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#09090B]"
+                  className="rounded-xl border border-white/[0.1] bg-black/40 px-3 py-2 text-[12.5px] text-white placeholder:text-zinc-600 outline-none focus:border-[#FF642E]/60"
                 />
                 <input
                   type="password"
@@ -451,14 +447,14 @@ export function ProfileView({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password (8+ characters)"
-                  className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#09090B]"
+                  className="rounded-xl border border-white/[0.1] bg-black/40 px-3 py-2 text-[12.5px] text-white placeholder:text-zinc-600 outline-none focus:border-[#FF642E]/60"
                 />
               </div>
             )}
 
             <button
               type="submit"
-              className="mt-4 rounded-lg bg-[#09090B] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#E5481A]"
+              className="mt-4 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:border-[#FF642E]/50 hover:bg-[#FF642E]/20"
             >
               {authTab === "eval"
                 ? "Mint fresh eval token"

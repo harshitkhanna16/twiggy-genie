@@ -399,8 +399,8 @@ export default function HomePage() {
   ).length;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#FAFAFA]">
-      {/* Refined Top-Right Toast Notification */}
+    <div className="aurora-canvas relative flex h-screen w-screen overflow-hidden">
+      {/* Subtle Top-Right Toast */}
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -412,15 +412,9 @@ export default function HomePage() {
             role="status"
             aria-live="polite"
           >
-            <div
-              className={
-                toast.kind === "error"
-                  ? "flex items-center gap-2 rounded-xl border border-red-200 bg-[#09090B] px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_12px_30px_-8px_rgba(9,9,11,0.35)]"
-                  : "flex items-center gap-2 rounded-xl border border-[#27272A] bg-[#09090B] px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_12px_30px_-8px_rgba(9,9,11,0.35)]"
-              }
-            >
+            <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-[#15131C]/95 px-3.5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9)] backdrop-blur-xl">
               {toast.kind === "error" ? (
-                <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+                <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
               ) : (
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               )}
@@ -439,7 +433,7 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* Desktop Left Sidebar */}
-      <div className="hidden h-full w-[252px] shrink-0 lg:block">
+      <div className="hidden h-full w-[256px] shrink-0 lg:block">
         <Sidebar
           activeView={view}
           onSelectView={(v) => setView(v)}
@@ -479,27 +473,27 @@ export default function HomePage() {
       {/* Center Content */}
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Header */}
-        <header className="flex h-14 items-center justify-between border-b border-[#E6E6E9] bg-white/90 px-4 backdrop-blur-md lg:hidden">
+        <header className="flex h-14 items-center justify-between border-b border-white/[0.08] bg-[#0D0B12]/80 px-4 backdrop-blur-xl lg:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
-            className="rounded-lg p-1.5 text-[#09090B] hover:bg-[#F4F4F5]"
+            className="rounded-lg p-1.5 text-white hover:bg-white/10"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#09090B]">
-            Twiggy Genie
+          <span className="font-display text-[15px] font-bold tracking-[-0.02em] text-white">
+            Twiggy <span className="text-ember-animated">Genie</span>
           </span>
           <button
             type="button"
             onClick={() => setMobileCartOpen(true)}
-            aria-label="Open cart"
-            className="relative rounded-lg p-1.5 text-[#09090B] hover:bg-[#F4F4F5]"
+            aria-label="Open bag"
+            className="relative rounded-lg p-1.5 text-white hover:bg-white/10"
           >
             <ShoppingBag className="h-5 w-5" />
             {cart && cart.item_count > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E5481A] px-1 font-mono text-[9px] font-bold text-white tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF642E] px-1 font-mono text-[9px] font-bold text-[#0B0706] tabular-nums">
                 {cart.item_count}
               </span>
             )}
@@ -607,18 +601,18 @@ export default function HomePage() {
         />
       </div>
 
-      {/* Floating Cart toggle for laptop viewports (1024px–1279px) */}
+      {/* Floating Bag toggle for laptop viewports (1024px–1279px) */}
       {!mobileCartOpen && (
         <button
           type="button"
           onClick={() => setMobileCartOpen(true)}
-          aria-label="Open cart drawer"
-          className="fixed right-5 bottom-20 z-40 hidden items-center gap-2 rounded-full border border-[#27272A] bg-[#09090B] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_12px_28px_-8px_rgba(9,9,11,0.45)] transition hover:bg-[#E5481A] lg:inline-flex xl:hidden"
+          aria-label="Open bag drawer"
+          className="btn-ember fixed right-5 bottom-20 z-40 hidden items-center gap-2 rounded-full px-4 py-2.5 text-[12.5px] font-bold lg:inline-flex xl:hidden"
         >
           <ShoppingBag className="h-4 w-4" />
-          <span>Cart</span>
+          <span>Bag</span>
           {cart && cart.item_count > 0 && (
-            <span className="rounded-full bg-[#E5481A] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tabular-nums">
+            <span className="rounded-full bg-[#0B0706]/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFB020] tabular-nums">
               {cart.item_count}
             </span>
           )}
@@ -633,8 +627,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setMobileCartOpen(false)}
-              aria-label="Close cart"
-              className="absolute top-3.5 right-3.5 z-10 rounded-lg p-1.5 text-[#71717A] hover:bg-[#F4F4F5] hover:text-[#09090B]"
+              aria-label="Close bag"
+              className="absolute top-3.5 right-3.5 z-10 rounded-lg border border-white/10 bg-black/40 p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>

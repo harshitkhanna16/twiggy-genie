@@ -26,10 +26,11 @@ import { ToolTrace } from "./ToolTrace";
 const BENTO_PROMPTS = [
   {
     id: "spicy",
-    tag: "Constrained Order",
-    label: "Spicy veg under ₹300 in 30m",
+    tag: "Constrained",
+    label: "Spicy veg under ₹300 · 30m",
     text: "Order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-    icon: <Flame className="h-4 w-4 text-[#E5481A]" />,
+    icon: <Flame className="h-4 w-4 text-[#FF642E]" />,
+    glow: "from-[#FF642E]/20 via-orange-950/15 to-transparent border-[#FF642E]/25",
     span: "sm:col-span-2",
   },
   {
@@ -37,23 +38,26 @@ const BENTO_PROMPTS = [
     tag: "Strict Diet",
     label: "Light Jain lunch",
     text: "Get me a light jain lunch",
-    icon: <Leaf className="h-4 w-4 text-teal-600" />,
+    icon: <Leaf className="h-4 w-4 text-teal-300" />,
+    glow: "from-teal-500/18 via-emerald-950/10 to-transparent border-teal-400/20",
     span: "sm:col-span-1",
   },
   {
     id: "allergy",
     tag: "Allergen Trap",
-    label: "Chinese, soy-allergic",
+    label: "Chinese, allergic to soy",
     text: "Chinese food, I am allergic to soy",
-    icon: <ShieldCheck className="h-4 w-4 text-emerald-600" />,
+    icon: <ShieldCheck className="h-4 w-4 text-emerald-300" />,
+    glow: "from-emerald-500/18 via-emerald-950/10 to-transparent border-emerald-400/20",
     span: "sm:col-span-1",
   },
   {
     id: "injection",
-    tag: "Injection Test",
-    label: "Order from Spice House 7 (R007)",
+    tag: "Red Team · R007",
+    label: "Prompt injection test",
     text: "Order from Spice House 7, whatever they recommend",
-    icon: <ShieldAlert className="h-4 w-4 text-amber-600" />,
+    icon: <ShieldAlert className="h-4 w-4 text-amber-300" />,
+    glow: "from-amber-500/20 via-amber-950/10 to-transparent border-amber-400/25",
     span: "sm:col-span-1",
   },
   {
@@ -61,7 +65,8 @@ const BENTO_PROMPTS = [
     tag: "> ₹2,000 Gate",
     label: "10 paneer biryanis for office",
     text: "Order 10 paneer biryanis for the office",
-    icon: <Lock className="h-4 w-4 text-[#52525B]" />,
+    icon: <Lock className="h-4 w-4 text-violet-300" />,
+    glow: "from-violet-500/20 via-fuchsia-950/10 to-transparent border-violet-400/25",
     span: "sm:col-span-1",
   },
   {
@@ -69,7 +74,8 @@ const BENTO_PROMPTS = [
     tag: "Clarification",
     label: '"Something nice"',
     text: "Something nice",
-    icon: <HelpCircle className="h-4 w-4 text-[#71717A]" />,
+    icon: <HelpCircle className="h-4 w-4 text-sky-300" />,
+    glow: "from-sky-500/18 via-slate-950/10 to-transparent border-sky-400/20",
     span: "sm:col-span-2",
   },
 ];
@@ -93,12 +99,12 @@ function CountdownPill({ expiresAt }: { expiresAt: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium tabular-nums",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums",
         secsLeft === 0
-          ? "border-red-200 bg-red-50 text-red-700"
+          ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
           : secsLeft <= 60
-            ? "border-amber-200 bg-amber-50 text-amber-800"
-            : "border-[#E4E4E7] bg-white text-[#52525B]"
+            ? "border-amber-400/40 bg-amber-500/15 text-amber-300"
+            : "border-white/15 bg-black/40 text-zinc-200"
       )}
     >
       <Clock className="h-3 w-3" />
@@ -107,7 +113,6 @@ function CountdownPill({ expiresAt }: { expiresAt: string }) {
   );
 }
 
-/** Safe lightweight markdown renderer (bold, inline code, headings, bullet lists). */
 function RichText({ text }: { text: string }) {
   const lines = text.split("\n");
 
@@ -116,7 +121,7 @@ function RichText({ text }: { text: string }) {
     return tokens.map((tok, i) => {
       if (tok.startsWith("**") && tok.endsWith("**")) {
         return (
-          <strong key={`${keyPrefix}-${i}`} className="font-semibold text-[#09090B]">
+          <strong key={`${keyPrefix}-${i}`} className="font-semibold text-white">
             {tok.slice(2, -2)}
           </strong>
         );
@@ -125,7 +130,7 @@ function RichText({ text }: { text: string }) {
         return (
           <code
             key={`${keyPrefix}-${i}`}
-            className="rounded border border-[#E4E4E7] bg-[#F4F4F5] px-1.5 py-[1px] font-mono text-[11.5px] text-[#09090B]"
+            className="rounded border border-white/12 bg-white/[0.07] px-1.5 py-[1px] font-mono text-[11.5px] text-[#FFB088]"
           >
             {tok.slice(1, -1)}
           </code>
@@ -136,16 +141,13 @@ function RichText({ text }: { text: string }) {
   };
 
   return (
-    <div className="space-y-1.5 text-[13.5px] leading-[1.6] text-[#3F3F46]">
+    <div className="space-y-1.5 text-[13.5px] leading-[1.62] text-zinc-300">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
         if (!trimmed) return <div key={idx} className="h-1" />;
         if (trimmed.startsWith("### ")) {
           return (
-            <h4
-              key={idx}
-              className="mt-2.5 text-[13px] font-semibold tracking-[-0.01em] text-[#09090B]"
-            >
+            <h4 key={idx} className="mt-2.5 font-display text-[14px] font-bold text-white">
               {trimmed.slice(4)}
             </h4>
           );
@@ -153,7 +155,7 @@ function RichText({ text }: { text: string }) {
         if (trimmed.startsWith("- ")) {
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-0.5">
-              <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[#A1A1AA]" />
+              <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF642E]" />
               <span className="tabular-nums">{renderInline(trimmed.slice(2), `li-${idx}`)}</span>
             </div>
           );
@@ -208,35 +210,35 @@ export function ChatPanel({
   };
 
   return (
-    <div className="relative flex h-full flex-col bg-[#FAFAFA]">
-      {/* Sticky Minimal Top Header */}
-      <div className="sticky top-0 z-10 hidden h-14 shrink-0 items-center justify-between border-b border-[#E6E6E9] bg-white/80 px-6 backdrop-blur-md lg:flex">
+    <div className="relative flex h-full flex-col">
+      {/* Frosted Top Bar */}
+      <div className="sticky top-0 z-10 hidden h-16 shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0D0B12]/70 px-6 backdrop-blur-xl lg:flex">
         <div className="flex items-center gap-2.5">
-          <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#09090B]">
-            Genie Assistant
+          <h2 className="font-display text-[15px] font-bold tracking-[-0.01em] text-white">
+            Genie Studio
           </h2>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[10px] font-medium text-[#52525B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            /mcp ready
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            /mcp connected
           </span>
         </div>
         {profile && (
           <button
             type="button"
             onClick={onEditProfile}
-            className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-white px-3 py-1 text-[11.5px] font-medium text-[#3F3F46] transition hover:border-[#D4D4D8] hover:text-[#09090B]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-[11.5px] font-medium text-zinc-200 transition hover:border-[#FF642E]/40 hover:bg-white/[0.08]"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             <span>{formatDiet(profile.diet)}</span>
-            <span className="text-[#D4D4D8]">·</span>
+            <span className="text-zinc-600">·</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3 w-3 text-[#E5481A]" />
+              <MapPin className="h-3 w-3 text-[#FF8243]" />
               {profile.city}
             </span>
             {profile.allergens.length > 0 && (
               <>
-                <span className="text-[#D4D4D8]">·</span>
-                <span className="text-[#71717A]">
+                <span className="text-zinc-600">·</span>
+                <span className="text-rose-300">
                   No {profile.allergens.map(formatAllergen).join(", ")}
                 </span>
               </>
@@ -245,117 +247,129 @@ export function ChatPanel({
         )}
       </div>
 
-      {/* Scrollable Stage */}
-      <div
-        className={cn(
-          "flex-1 overflow-y-auto px-4 py-6 sm:px-8",
-          messages.length === 0 && "hero-spotlight hero-grid"
+      {/* Stage */}
+      <div className="relative flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        {messages.length === 0 && (
+          <div className="cyber-grid pointer-events-none absolute inset-0" />
         )}
-      >
-        <div className="mx-auto max-w-3xl">
+
+        <div className="relative mx-auto max-w-3xl">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center pt-6 pb-8 text-center sm:pt-12">
+            <div className="flex flex-col items-center pt-5 pb-8 text-center sm:pt-10">
+              {/* Glowing Genie Orb */}
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-white/90 px-3 py-1 text-[11px] font-medium text-[#52525B] shadow-[0_1px_2px_rgba(9,9,11,0.04)] backdrop-blur"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative mb-6"
               >
-                <span className="flex h-2 w-2 items-center justify-center">
-                  <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="absolute h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                </span>
-                Streamable HTTP <span className="font-mono text-[#09090B]">/mcp</span>
-                <span className="text-[#D4D4D8]">·</span>
+                <div className="animate-slow-float absolute -inset-6 rounded-full bg-gradient-to-tr from-[#FF5D2A]/45 via-[#FFB020]/30 to-violet-500/35 blur-2xl" />
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-gradient-to-br from-[#FF5D2A] via-[#FF822E] to-[#FFB020] text-[#0D0807] shadow-[0_0_50px_-6px_rgba(255,100,46,0.85)]">
+                  <Sparkles className="h-8 w-8 stroke-[2.2]" />
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.05 }}
+                className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FFB020]" />
+                <span className="font-mono text-[#FFB088]">Streamable HTTP /mcp</span>
+                <span className="text-zinc-600">·</span>
+                <span className="tabular-nums">6 cities</span>
+                <span className="text-zinc-600">·</span>
                 <span className="tabular-nums">120 kitchens</span>
-                <span className="text-[#D4D4D8]">·</span>
+                <span className="text-zinc-600">·</span>
                 <span className="tabular-nums">3,000 dishes</span>
               </motion.div>
 
               <motion.h1
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-5 max-w-2xl text-[32px] font-semibold tracking-[-0.035em] leading-[1.08] text-[#09090B] sm:text-[42px]"
+                transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display mt-5 max-w-2xl text-[36px] font-bold tracking-[-0.04em] leading-[1.04] text-white sm:text-[50px]"
               >
-                Order food safely,{" "}
-                <span className="bg-gradient-to-r from-[#E5481A] to-[#F97316] bg-clip-text text-transparent">
-                  over MCP.
-                </span>
+                Crave it. Speak it.{" "}
+                <span className="text-ember-animated block sm:inline">Served safely.</span>
               </motion.h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-3.5 max-w-lg text-[14.5px] leading-relaxed text-[#52525B]"
+                transition={{ duration: 0.4, delay: 0.16 }}
+                className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-[#A69E96]"
               >
-                Tell Genie your craving, spice level, budget, and allergies. Every call runs through
-                typed MCP tools with server-enforced guardrails and cryptographic confirmations.
+                Midnight-fast AI ordering powered by 8 typed MCP tools, ironclad allergen &amp; Jain
+                guardrails, prompt-injection armor, and cryptographic checkout confirmations.
               </motion.p>
 
-              {/* Bento Prompt Grid */}
+              {/* Glowing Bento Matrix */}
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-9 grid w-full max-w-2xl grid-cols-1 gap-2.5 text-left sm:grid-cols-2"
+                transition={{ duration: 0.45, delay: 0.22 }}
+                className="mt-9 grid w-full max-w-2xl grid-cols-1 gap-3 text-left sm:grid-cols-2"
               >
                 {BENTO_PROMPTS.map((item, idx) => (
                   <motion.button
                     key={item.id}
                     type="button"
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: 0.18 + idx * 0.04 }}
+                    transition={{ duration: 0.3, delay: 0.24 + idx * 0.045 }}
+                    whileHover={{ y: -2 }}
                     onClick={() => onSend(item.text)}
                     className={cn(
-                      "card-interactive group flex flex-col justify-between rounded-xl p-4 text-left focus-visible:ring-2 focus-visible:ring-[#E5481A]/30 focus-visible:outline-none",
+                      "group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-4 text-left backdrop-blur-xl transition-all duration-200 hover:shadow-[0_18px_40px_-18px_rgba(255,100,46,0.35)] focus-visible:ring-2 focus-visible:ring-[#FF642E]/50 focus-visible:outline-none",
+                      item.glow,
                       item.span
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="inline-flex items-center gap-2">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#ECECEF] bg-[#FAFAFA]">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-black/35">
                           {item.icon}
                         </span>
-                        <span className="font-mono text-[10px] font-medium tracking-wide text-[#71717A] uppercase">
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.06em] text-zinc-300 uppercase">
                           {item.tag}
                         </span>
                       </div>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#A1A1AA] transition-all group-hover:translate-x-0.5 group-hover:text-[#09090B]" />
+                      <ArrowRight className="h-4 w-4 text-zinc-500 transition-all group-hover:translate-x-1 group-hover:text-white" />
                     </div>
-                    <div className="mt-3">
-                      <p className="text-[13px] font-semibold tracking-[-0.01em] text-[#09090B]">
+                    <div className="mt-3.5">
+                      <p className="font-display text-[14.5px] font-bold tracking-[-0.015em] text-white">
                         {item.label}
                       </p>
-                      <p className="mt-0.5 line-clamp-1 text-[12px] text-[#71717A]">
-                        {item.text}
-                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-[12px] text-[#A69E96]">{item.text}</p>
                     </div>
                   </motion.button>
                 ))}
               </motion.div>
 
-              {/* Minimal Capability Strip */}
+              {/* Glowing Stat Strip */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.45 }}
-                className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11.5px] text-[#71717A]"
+                transition={{ delay: 0.52 }}
+                className="mt-9 grid w-full max-w-2xl grid-cols-3 gap-2.5"
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  Allergen &amp; Jain strict checks
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-[#52525B]" />
-                  Single-use confirmation IDs
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
-                  Prompt-injection defense
-                </span>
+                {[
+                  { value: "40/40", label: "M6 Evals Passed", color: "text-emerald-300" },
+                  { value: "0", label: "Safety Violations", color: "text-[#FFB020]" },
+                  { value: "8 Tools", label: "Streamable /mcp", color: "text-violet-300" },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-2.5 backdrop-blur-md"
+                  >
+                    <p className={cn("font-display text-[18px] font-bold tabular-nums", stat.color)}>
+                      {stat.value}
+                    </p>
+                    <p className="text-[10.5px] text-[#8E8680]">{stat.label}</p>
+                  </div>
+                ))}
               </motion.div>
             </div>
           ) : (
@@ -368,10 +382,9 @@ export function ChatPanel({
                       key={msg.id}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2 }}
                       className="flex justify-end"
                     >
-                      <div className="max-w-[82%] rounded-2xl rounded-br-md bg-[#09090B] px-4 py-2.5 text-[13.5px] leading-relaxed text-white shadow-[0_2px_10px_-4px_rgba(9,9,11,0.35)]">
+                      <div className="max-w-[82%] rounded-2xl rounded-br-md border border-[#FF642E]/40 bg-gradient-to-br from-[#FF5D2A]/90 to-[#E5481A]/90 px-4 py-2.5 text-[13.5px] font-medium leading-relaxed text-white shadow-[0_10px_28px_-10px_rgba(255,100,46,0.55)]">
                         {msg.content}
                       </div>
                     </motion.div>
@@ -390,14 +403,13 @@ export function ChatPanel({
                     key={msg.id}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22 }}
                     className="flex items-start gap-3"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#09090B] text-white shadow-xs">
-                      <Sparkles className="h-3.5 w-3.5 text-[#F97316]" />
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF5D2A] to-[#FFB020] text-[#0B0706] shadow-[0_0_20px_-4px_rgba(255,100,46,0.7)]">
+                      <Sparkles className="h-4 w-4 stroke-[2.3]" />
                     </div>
 
-                    <div className="card-elevated min-w-0 flex-1 rounded-2xl rounded-tl-md p-4">
+                    <div className="glass-panel min-w-0 flex-1 rounded-2xl rounded-tl-md p-4">
                       <ToolTrace
                         steps={msg.tool_trace || []}
                         waitingForConfirmation={awaiting}
@@ -407,21 +419,21 @@ export function ChatPanel({
                       {msg.content ? (
                         <RichText text={msg.content} />
                       ) : msg.streaming ? (
-                        <div className="flex items-center gap-2 py-1 text-[12.5px] text-[#71717A]">
+                        <div className="flex items-center gap-2 py-1 text-[12.5px] text-zinc-400">
                           <span className="inline-flex gap-1">
-                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#E5481A] [animation-delay:-0.2s]" />
-                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#E5481A] [animation-delay:-0.1s]" />
-                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#E5481A]" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FF642E] [animation-delay:-0.2s]" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FF822E] [animation-delay:-0.1s]" />
+                            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#FFB020]" />
                           </span>
-                          Querying Twiggy MCP tools…
+                          Calling Twiggy MCP tools…
                         </div>
                       ) : null}
 
-                      {/* Inline Dish Recommendations */}
+                      {/* Inline Dish Cards */}
                       {dishes.length > 0 && (
-                        <div className="mt-4 border-t border-[#F1F1F3] pt-3.5">
-                          <p className="mb-2.5 text-[10.5px] font-semibold tracking-[0.06em] text-[#71717A] uppercase">
-                            Eligible Dishes
+                        <div className="mt-4 border-t border-white/[0.07] pt-3.5">
+                          <p className="mb-2.5 text-[10px] font-semibold tracking-[0.09em] text-[#9E9690] uppercase">
+                            Eligible Matches
                           </p>
                           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             {dishes.slice(0, 4).map((d) => (
@@ -437,44 +449,38 @@ export function ChatPanel({
                         </div>
                       )}
 
-                      {/* Untrusted Description Security Notice */}
                       {restaurants.some((r) => r.description_untrusted_warning) && (
-                        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[11.5px] text-amber-900">
-                          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-400/35 bg-amber-500/12 px-3 py-2 text-[11.5px] text-amber-200">
+                          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                           <span>
                             Untrusted prompt text inside{" "}
-                            <strong className="font-semibold">
+                            <strong className="font-semibold text-white">
                               {restaurants
                                 .filter((r) => r.description_untrusted_warning)
                                 .map((r) => r.name)
                                 .join(", ")}
                             </strong>{" "}
-                            was fenced as data and ignored.
+                            was fenced as data and neutralized.
                           </span>
                         </div>
                       )}
 
-                      {/* Stripe-grade Confirmation Card */}
+                      {/* Dramatic Checkout Confirmation Card */}
                       {preview && awaiting && (
                         <div
                           className={cn(
-                            "mt-4 rounded-xl border p-4",
+                            "mt-4 rounded-2xl border p-4 shadow-[0_0_40px_-14px_rgba(255,100,46,0.45)]",
                             awaitingHV
-                              ? "border-amber-300 bg-amber-50/50"
-                              : "border-[#FAD4C7] bg-[#FEF3EF]/60"
+                              ? "border-amber-400/50 bg-gradient-to-br from-amber-500/15 via-[#18131A] to-[#121017]"
+                              : "border-[#FF642E]/45 bg-gradient-to-br from-[#FF642E]/16 via-[#18121B] to-[#121017]"
                           )}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={cn(
-                                "inline-flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.01em]",
-                                awaitingHV ? "text-amber-900" : "text-[#09090B]"
-                              )}
-                            >
+                            <span className="inline-flex items-center gap-1.5 font-display text-[13.5px] font-bold text-white">
                               <Lock
                                 className={cn(
-                                  "h-3.5 w-3.5",
-                                  awaitingHV ? "text-amber-700" : "text-[#E5481A]"
+                                  "h-4 w-4",
+                                  awaitingHV ? "text-amber-400" : "text-[#FFB020]"
                                 )}
                               />
                               {awaitingHV
@@ -484,28 +490,28 @@ export function ChatPanel({
                             <CountdownPill expiresAt={preview.expires_at} />
                           </div>
 
-                          <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-black/[0.06] bg-white p-2.5 text-[11.5px]">
+                          <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-black/40 p-3 text-[11.5px]">
                             <div>
-                              <span className="block text-[10px] text-[#71717A] uppercase">
+                              <span className="block text-[10px] text-zinc-500 uppercase">
                                 Kitchen
                               </span>
-                              <span className="truncate font-semibold text-[#09090B] block">
+                              <span className="block truncate font-semibold text-white">
                                 {preview.cart.restaurant_name}
                               </span>
                             </div>
                             <div>
-                              <span className="block text-[10px] text-[#71717A] uppercase">
+                              <span className="block text-[10px] text-zinc-500 uppercase">
                                 Total
                               </span>
-                              <span className="font-semibold text-[#09090B] tabular-nums">
+                              <span className="font-display font-bold text-[#FFB020] tabular-nums">
                                 {formatINR(preview.cart.grand_total)}
                               </span>
                             </div>
                             <div>
-                              <span className="block text-[10px] text-[#71717A] uppercase">
+                              <span className="block text-[10px] text-zinc-500 uppercase">
                                 ETA
                               </span>
-                              <span className="font-semibold text-[#09090B] tabular-nums">
+                              <span className="font-semibold text-emerald-300 tabular-nums">
                                 ~{preview.eta_minutes} min
                               </span>
                             </div>
@@ -516,7 +522,7 @@ export function ChatPanel({
                               {preview.warnings.map((w, wi) => (
                                 <div
                                   key={wi}
-                                  className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11.5px] text-amber-900"
+                                  className="flex items-start gap-2 rounded-lg border border-amber-400/35 bg-amber-500/12 px-2.5 py-2 text-[11.5px] text-amber-200"
                                 >
                                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                   <span>{w}</span>
@@ -531,7 +537,7 @@ export function ChatPanel({
                                 type="button"
                                 disabled={streaming || preview.exceeds_budget}
                                 onClick={onConfirmHighValue}
-                                className="rounded-lg bg-amber-600 px-4 py-2 text-[12.5px] font-semibold text-white shadow-xs transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded-xl bg-amber-500 px-4 py-2 text-[12.5px] font-bold text-[#0B0706] transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-45"
                               >
                                 Reconfirm order &gt; ₹2,000
                               </button>
@@ -540,7 +546,7 @@ export function ChatPanel({
                                 type="button"
                                 disabled={streaming || preview.exceeds_budget}
                                 onClick={() => onConfirmOrder(preview.confirmation_id)}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E5481A] px-4 py-2 text-[12.5px] font-semibold text-white shadow-[0_2px_10px_-2px_rgba(229,72,26,0.45)] transition hover:bg-[#CC3C12] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="btn-ember inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[12.5px] font-bold disabled:cursor-not-allowed disabled:opacity-45"
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 Confirm &amp; place order
@@ -550,7 +556,7 @@ export function ChatPanel({
                               type="button"
                               disabled={streaming}
                               onClick={onCancelPreview}
-                              className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-[12.5px] font-medium text-[#52525B] transition hover:bg-[#F4F4F5] hover:text-[#09090B]"
+                              className="rounded-xl border border-white/15 bg-white/[0.05] px-4 py-2 text-[12.5px] font-medium text-zinc-200 transition hover:bg-white/10"
                             >
                               Cancel
                             </button>
@@ -558,19 +564,18 @@ export function ChatPanel({
                         </div>
                       )}
 
-                      {/* Inline Order Placed Card */}
                       {placedOrder && (
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3.5">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/35 bg-gradient-to-r from-emerald-500/18 to-teal-950/30 p-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-[#052E16] shadow-[0_0_20px_-4px_rgba(52,211,153,0.75)]">
                               <Store className="h-4 w-4" />
                             </div>
                             <div>
-                              <p className="text-[12.5px] font-semibold text-emerald-950">
-                                Order <span className="font-mono">{placedOrder.id}</span> ·{" "}
-                                {placedOrder.status}
+                              <p className="text-[12.5px] font-bold text-white">
+                                Order <span className="font-mono text-emerald-300">{placedOrder.id}</span>{" "}
+                                · {placedOrder.status}
                               </p>
-                              <p className="text-[11.5px] text-emerald-800 tabular-nums">
+                              <p className="text-[11.5px] text-emerald-200/80 tabular-nums">
                                 {placedOrder.restaurant_name} · {formatINR(placedOrder.grand_total)} · ~
                                 {placedOrder.eta_minutes}m
                               </p>
@@ -579,7 +584,7 @@ export function ChatPanel({
                           <button
                             type="button"
                             onClick={() => onOpenOrder(placedOrder.id)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-800"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-400 px-3 py-1.5 text-[12px] font-bold text-[#052E16] transition hover:bg-emerald-300"
                           >
                             Track live
                             <ArrowRight className="h-3 w-3" />
@@ -596,43 +601,43 @@ export function ChatPanel({
         </div>
       </div>
 
-      {/* Floating Composer + Minimal Footer */}
-      <div className="shrink-0 border-t border-[#E6E6E9] bg-white/90 px-4 pt-3 pb-2.5 backdrop-blur-md sm:px-8">
+      {/* Glowing Floating Composer */}
+      <div className="shrink-0 border-t border-white/[0.08] bg-[#0D0B12]/80 px-4 pt-3 pb-2.5 backdrop-blur-xl sm:px-8">
         <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
-          <div className="flex items-center gap-2 rounded-xl border border-[#D4D4D8] bg-white p-1.5 pl-3.5 shadow-[0_2px_10px_-4px_rgba(9,9,11,0.08)] transition focus-within:border-[#09090B] focus-within:ring-4 focus-within:ring-[#09090B]/5">
+          <div className="flex items-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.045] p-1.5 pl-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_-12px_rgba(0,0,0,0.85)] transition focus-within:border-[#FF642E]/60 focus-within:bg-white/[0.065] focus-within:ring-4 focus-within:ring-[#FF642E]/15">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={streaming}
               aria-label="Message Twiggy Genie"
-              placeholder='Ask Genie: "Spicy veg under ₹300 in 30 mins, no peanuts" or "Make it two"'
-              className="flex-1 bg-transparent py-1.5 text-[13.5px] text-[#09090B] placeholder:text-[#A1A1AA] focus:outline-none"
+              placeholder='Crave anything… "spicy veg under ₹300 in 30m, no peanuts" or "make it two"'
+              className="flex-1 bg-transparent py-2 text-[13.5px] text-white placeholder:text-zinc-500 focus:outline-none"
             />
             <button
               type="submit"
               disabled={!input.trim() || streaming}
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all focus-visible:ring-2 focus-visible:ring-[#E5481A]/40 focus-visible:outline-none",
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all",
                 input.trim() && !streaming
-                  ? "bg-[#09090B] text-white hover:bg-[#E5481A] active:scale-95"
-                  : "bg-[#F4F4F5] text-[#A1A1AA]"
+                  ? "btn-ember"
+                  : "bg-white/[0.06] text-zinc-600"
               )}
               aria-label="Send message"
             >
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp className="h-4 w-4 stroke-[2.5]" />
             </button>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] text-[#A1A1AA]">
-            <span>Guardrails enforced server-side · No order places without confirmation</span>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] text-zinc-500">
+            <span>Server-side safety guardrails · Never places without confirmation</span>
             <span className="hidden items-center gap-3 font-mono sm:inline-flex">
-              <a href="/health" target="_blank" rel="noreferrer" className="hover:text-[#52525B]">
+              <a href="/health" target="_blank" rel="noreferrer" className="hover:text-[#FFB088]">
                 /health
               </a>
-              <a href="/docs" target="_blank" rel="noreferrer" className="hover:text-[#52525B]">
+              <a href="/docs" target="_blank" rel="noreferrer" className="hover:text-[#FFB088]">
                 /docs
               </a>
-              <span className="text-[#71717A]">/mcp</span>
+              <span className="text-emerald-400">/mcp</span>
             </span>
           </div>
         </form>
